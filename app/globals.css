@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --background: 248 250 252;
+  --foreground: 15 23 42;
+  --card: 255 255 255;
+  --card-foreground: 15 23 42;
+  --muted: 241 245 249;
+  --muted-foreground: 71 85 105;
+  --border: 226 232 240;
+  --input: 226 232 240;
+  --primary: 15 23 42;
+  --primary-foreground: 248 250 252;
+  --ring: 59 130 246;
+}
+
+* {
+  border-color: rgb(var(--border));
+}
+
+body {
+  background: radial-gradient(circle at top, rgba(191, 219, 254, 0.28), transparent 45%),
+    rgb(var(--background));
+  color: rgb(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}

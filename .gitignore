@@ -1,0 +1,38 @@
+# Dependencies and generated output
+/node_modules/
+/.next*/
+/out/
+/coverage/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+
+# Local credentials and configuration
+.env*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+auth.json
+credentials.json
+
+# Candidate data and local runtime state
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.[pP][dD][fF]
+*.log
+/backups/
+/data/
+/private/
+/.codex/
+/storage/
+/artifacts/
+/browser-profiles/
+/playwright/.auth/
+.DS_Store

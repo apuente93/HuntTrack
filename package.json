@@ -1,0 +1,53 @@
+{
+  "name": "hunttrack",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "tsx prisma/migrate.ts",
+    "prisma:seed": "prisma db seed",
+    "resume:import": "tsx scripts/import-resumes.ts",
+    "discover": "tsx scripts/discover.ts",
+    "discover:schedule": "tsx scripts/discovery-schedule.ts",
+    "alerts:import": "tsx scripts/import-linkedin-alerts.ts",
+    "alerts:enrich": "node --import tsx scripts/enrich-alerts.ts",
+    "applications:prepare": "tsx scripts/prepare-applications.ts",
+    "applications:answers": "tsx scripts/application-answers.ts",
+    "resumes:refresh-drafts": "tsx scripts/refresh-resume-drafts.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.10.0",
+    "@prisma/client": "^6.19.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^0.476.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.2",
+    "sonner": "^2.0.3",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22.13.9",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4.0.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  RECRUITER_MESSAGED
+  HIRING_MANAGER_MESSAGED
+  REFERRAL_REQUESTED
+  INTERVIEWING
+  OFFER
+  REJECTED
+  ARCHIVED
+}
+
+enum PriorityLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum WorkType {
+  REMOTE
+  HYBRID
+  ONSITE
+  UNKNOWN
+}
+
+enum ContactType {
+  RECRUITER
+  HIRING_MANAGER
+  REFERRAL
+  OTHER
+}
+
+enum ActivityType {
+  CREATED
+  UPDATED
+  STATUS_CHANGED
+  RECRUITER_CONTACTED
+  HIRING_MANAGER_CONTACTED
+  REFERRAL_ATTEMPTED
+  FOLLOW_UP_SET
+  NOTE_UPDATED
+}
+
+model JobApplication {
+  id                      String            @id @default(cuid())
+  company                 String
+  roleTitle               String
+  jobUrl                  String?
+  source                  String?
+  location                String?
+  workType                WorkType          @default(UNKNOWN)
+  salaryNotes             String?
+  status                  ApplicationStatus @default(SAVED)
+  priority                PriorityLevel     @default(MEDIUM)
+  dateApplied             DateTime?
+  followUpDate            DateTime?
+  notes                   String?
+  recruiterContacted      Boolean           @default(false)
+  hiringManagerContacted  Boolean           @default(false)
+  referralAttempted       Boolean           @default(false)
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  contacts                Contact[]
+  activityLogs            ActivityLog[]
+
+  resumePacket ApplicationResume?
+  submission ApplicationSubmission?
+
+  @@index([company])
+  @@index([status])
+  @@index([priority])
+  @@index([followUpDate])
+}
+
+model Contact {
+  id               String         @id @default(cuid())
+  jobApplicationId String
+  name             String
+  title            String?
+  contactType      ContactType
+  linkedinUrl      String?
+  email            String?
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  jobApplication   JobApplication @relation(fields: [jobApplicationId], references: [id], onDelete: Cascade)
+
+  @@index([jobApplicationId])
+  @@index([contactType])
+}
+
+model ActivityLog {
+  id               String         @id @default(cuid())
+  jobApplicationId String
+  type             ActivityType
+  description      String
+  createdAt        DateTime       @default(now())
+  jobApplication   JobApplication @relation(fields: [jobApplicationId], references: [id], onDelete: Cascade)
+
+  @@index([jobApplicationId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model CompanyBoard {
+  id            String       @id @default(cuid())
+  company       String
+  provider      String
+  boardKey      String
+  lastAttemptAt DateTime?
+  lastSuccessAt DateTime?
+  lastError     String?
+  postings      JobPosting[]
+
+  @@unique([provider, boardKey])
+}
+
+model JobPosting {
+  id            String       @id @default(cuid())
+  boardId       String
+  externalId    String
+  title         String
+  location      String?
+  applicationUrl String
+  description   String
+  publishedAt   DateTime?
+  firstSeenAt   DateTime     @default(now())
+  lastSeenAt    DateTime
+  available     Boolean      @default(true)
+  board         CompanyBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, externalId])
+  @@index([available, firstSeenAt])
+}
+
+model ResumeSource {
+  id         String          @id
+  filename   String
+  importedAt DateTime        @default(now())
+  facts      CandidateFact[]
+}
+
+model CandidateFact {
+  id               String       @id @default(cuid())
+  sourceId         String
+  category         String
+  originalWording  String
+  approvedWording  String?
+  approvedAt       DateTime?
+  updatedAt        DateTime     @updatedAt
+  source           ResumeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, category, originalWording])
+}
+
+model BoardLead {
+  id            String   @id @default(cuid())
+  source        String
+  listingUrl    String   @unique
+  applyUrl      String?
+  company       String
+  title         String
+  location      String
+  eligibility   String
+  postedAt      DateTime?
+  postedAtEstimated Boolean @default(false)
+  baseSalaryMax Int?
+  compensation  String?
+  detailsUrl    String?
+  detailsCheckedAt DateTime?
+  description   String
+  importedAt    DateTime @default(now())
+}
+
+model ApprovedAnswer {
+  key       String   @id
+  answer    String
+  updatedAt DateTime @updatedAt
+}
+
+model ApplicationResume {
+  applicationId String         @id
+  filename      String
+  sha256        String
+  pdf           Bytes
+  createdAt     DateTime       @default(now())
+  approvedAt    DateTime?
+  submittedAt   DateTime?
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model ApplicationSubmission {
+  applicationId String @id
+  channel String
+  destination String?
+  reference String?
+  submittedAt DateTime
+  source String?
+  resumeFilename String
+  resumeSha256 String
+  questionState String
+  answers Json
+  jobDescription String?
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
