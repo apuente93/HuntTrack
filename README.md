@@ -1,138 +1,81 @@
-# CandidateOS (HuntTrack)
+# HuntTrack
 
-An open-source job application tracker for candidates who want to manage applications, recruiter outreach, follow-ups, and interview pipeline status in one clean workflow.
+HuntTrack is a local-first job application tracker. Keep job leads, recruiter outreach, follow-ups, résumé versions, and interview outcomes in one place.
 
-## Stack
+The tracker runs locally with SQLite and needs no account or API key. Optional Codex workflows can import job-alert links, review postings, and assist with applications. HuntTrack does not submit applications unattended.
 
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
-- shadcn/ui-style reusable components
-- Prisma
-- SQLite (local)
-- Zod
-- React Hook Form
-- Lucide icons
-- Vitest (light tests)
+## Quick Start
 
-## Features
-
-- Add, edit, delete job applications
-- Track status, priority, dates, and notes
-- Save recruiter, hiring manager, and referral contacts
-- Dashboard table with search, filters, and sorting
-- Quick row actions for outreach flags and status updates
-- Follow-up buckets (overdue, today, next 7 days)
-- Activity log per application
-
-## Local Setup
-
-1. Install dependencies
+Use Node.js 22 or newer and npm.
 
 ```bash
-npm install
-```
-
-2. Create env file
-
-```bash
+git clone https://github.com/apuente93/HuntTrack.git
+cd HuntTrack
+npm ci
 cp .env.example .env
-```
-
-3. Generate Prisma client
-
-```bash
 npm run prisma:generate
-```
-
-4. Run migration
-
-```bash
 npm run prisma:migrate
-```
-
-5. Start dev server
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). The database starts empty, with no demo applications. Add your first application from the dashboard or open **Find jobs** to bring in a lead.
 
-Application records live in the local SQLite database at `prisma/dev.db` by default. The seed command leaves the database untouched.
+## What You Can Do
 
-## LinkedIn and Indeed
+- Track applications, contacts, outreach, priorities, notes, and follow-up dates.
+- Search, filter, and sort the dashboard, or make quick status updates without opening the full form.
+- Open filtered searches on LinkedIn and Indeed, paste a posting, or import job links from LinkedIn email alerts.
+- Save posting details and published pay, then prepare drafts with an evidence-backed résumé.
+- Record where you applied, which PDF you used, the screening answers you sent, and any confirmation ID.
+- Compare interview and offer progress by discovery source and submission channel in **Application outcomes**.
 
-Open **Find jobs** on the dashboard for native LinkedIn and Indeed searches. Search LinkedIn and Indeed from `/discovery` by role, location, work arrangement, and posting date. Results open on the selected board. Full-time senior roles around Boulder from the past week are the default. Paste a listing into the inbox to check its date, title, location eligibility, and published salary ceiling before reviewing qualifications. Verify Colorado eligibility in the listing for remote work. This workflow uses manual intake and links to the original listing for applying.
+## Discovery and Applications
 
-## Job discovery
+1. **Find a role.** Use **Find jobs** for board searches or paste a description and listing URL. LinkedIn alerts can be imported through the UI or CLI. Supplemental employer boards support public listings from Greenhouse, Ashby, and Lever.
+2. **Prepare a draft.** Add the job description and verify the posting details. Draft preparation treats jobs from your LinkedIn alerts as your shortlist; it does not re-filter them by title, pay, or location. It still skips duplicates.
+3. **Review the exact PDF.** Open the saved application, preview the résumé, and approve the version you want to use. Approval does not submit anything.
+4. **Apply and record the result.** Apply on the employer site or select **Start assisted application** to open a prepared request in Codex desktop. Press **Send** there to start. The assisted run can pause to ask about missing answers. Record a submission only after the employer confirms it.
 
-Open **Manage supplemental employer boards** at the bottom of Job discovery. Add a company and the board identifier from its Greenhouse, Ashby, or Lever careers URL. Choose **Refresh** to import published postings. The board must support its provider's public listing API. Refreshing updates the existing posting by board and external ID. The page currently shows up to 100 recent open postings.
+## Optional Workflows
 
-To refresh every registered board from the terminal, run `npm run discover`. Add `-- --starter-boards` to register Stripe, Ashby, and Palantir. The senior engineering shortlist is based on job titles and prioritizes nearby and remote location labels for review.
+These commands are useful for a local or scheduled workflow. Run them from the HuntTrack repository.
 
-On macOS, `npm run discover:schedule -- install` registers a per-user job at 8:00 a.m. in the Mac's local timezone. Use `npm run discover:schedule -- run` to trigger it immediately, or `npm run discover:schedule -- stop` to unload it. The Mac must be available to run the job. Logs are under `~/Library/Logs/HuntTrack`.
+| Command | What it does |
+| --- | --- |
+| `npm run alerts:import` | Accepts pasted direct LinkedIn job URLs or a JSON array of records via standard input. A record has `url` and optional `title`, `company`, and `location`. |
+| `npm run alerts:enrich -- --pending` | Lists recent imported leads that still need posting details. A separate browser-assisted step reads the listings and passes verified data back to `npm run alerts:enrich`. |
+| `npm run applications:prepare -- --dry-run` | Previews draft preparation without writing to the database. Remove `-- --dry-run` to prepare up to ten drafts per run. |
+| `npm run discover` | Refreshes configured employer boards. |
+| `npm run resumes:refresh-drafts` | Regenerates existing saved, unsubmitted draft PDFs. A changed PDF needs fresh approval; prior submissions remain unchanged. |
 
-## Candidate profile
+Gmail access, browser access, and the daily schedule are configured separately in Codex; cloning this repository does not install or enable any of them. Alerts provide links, not full job descriptions. Enrichment reads the postings before draft preparation and leaves unverified details unknown.
 
-Open **Candidate profile** on the dashboard to review imported evidence and approve or revoke individual facts. On macOS with Swift available, run `npm run resume:import -- /path/to/resume.pdf < /path/to/private-evidence.json`. The JSON maps each PDF filename to an array of objects with `category` and `wording` fields. Each quote must appear in the PDF. Imports start as drafts and repeated imports preserve existing reviews. Keep PDFs and manifests outside the repository.
+### Résumé Setup
 
-## Tailored résumés
+PDF generation requires macOS and Swift. To reuse your original PDF layout, install PyMuPDF into a private local virtual environment:
 
-On macOS, **Prepare application draft** attempts to generate a résumé using the listing description and approved candidate facts. **Generate tailored résumé** on the saved application can retry or replace an unapproved draft. Paste the description in Find jobs for portals without a supported public lookup. A local `private/resume-profile.json` supplies `name`, `contact`, and a `roles` array of `headerId` and `bulletIds` referencing approved candidate facts. Keep the profile outside Git. With a configured source PDF template, HuntTrack preserves its design and reorders approved experience bullets. Matching profile strategies can also replace the headline, summary, and lead experience bullets with evidence-backed variations. The original-layout copy editor uses PyMuPDF in the private local environment (`python3 -m venv private/pdf-runtime` and `private/pdf-runtime/bin/pip install 'PyMuPDF>=1.25,<2'`). The single-column ATS renderer is a fallback for profiles without a template. The one-page PDF is stored with the application for exact preview and approval.
+```bash
+python3 -m venv private/pdf-runtime
+private/pdf-runtime/bin/pip install 'PyMuPDF>=1.25,<2'
+```
 
-## Testing
+Import evidence from your PDF with `npm run resume:import -- /path/to/resume.pdf < /path/to/evidence.json`, then review the facts in **Candidate profile**. The evidence JSON maps each PDF filename to a list of `{ "category": "...", "wording": "..." }` records; the wording must appear in the PDF.
 
-Run light validation tests:
+A private `private/resume-profile.json` supplies `name`, `contact`, and `roles` with approved `headerId` and `bulletIds` values. With a configured source template, HuntTrack preserves the original layout and prioritizes relevant experience without dropping the original bullets. It keeps the original summary if a supported rewrite cannot fill the measured space. The resulting PDF is stored with the application so you can review and approve the exact file.
+
+## Privacy
+
+- Keep HuntTrack bound to localhost. The app has no authentication and is not intended to be exposed to the public internet.
+- Your local SQLite database can contain contact details, screening answers, job descriptions, and submission records. The database, source and generated PDFs, private profiles, and local environment files are excluded from Git by default.
+- Gmail and employer sign-ins are handled outside HuntTrack. The repo contains no account credentials. `.env.example` contains only the local SQLite path.
+
+## Development
+
+Built with Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui-style components, Prisma, SQLite, Zod, React Hook Form, Lucide, and Vitest.
 
 ```bash
 npm run test
+npx tsc --noEmit
 ```
 
-## Project Structure
-
-- `app/` routes and server actions
-- `components/applications/` form, badges, quick actions, contacts
-- `components/dashboard/` stats, filter bar, follow-up, table
-- `components/ui/` reusable base UI components
-- `lib/` database, validators, constants, query utilities
-- `prisma/` schema and seed
-- `tests/` validator tests
-
-## Screenshots
-
-Add screenshots after running locally:
-
-- Dashboard (`/`)
-- New Application (`/applications/new`)
-- Application Details (`/applications/[id]`)
-
-## Future Roadmap
-
-- Duplicate job URL warning on create
-- CSV export
-- Kanban status board
-- Paste-helper for quick field extraction
-
-### Daily draft preparation and application outcomes
-
-Run `npm run applications:prepare -- --dry-run` to preview the queue without writing to SQLite. Run `npm run applications:prepare` to prepare up to ten eligible drafts from the newest 100 inbox leads. LinkedIn job alerts are already filtered on the job board: the job does not re-screen them based on title, location, posting date, pay, or keyword overlap. Drafts still need a description to tailor against, a company and title, and a job link. Other inbox sources keep the optional local screening rules. LinkedIn alerts alone may not contain enough information; enrich the existing listing in Find jobs using the same URL. The job never submits an application.
-
-HuntTrack writes each generated or manually attached application PDF to **Desktop → Job Search 2026** under its application filename. If that filename already contains a different PDF, HuntTrack keeps both versions and puts the new copy in a subfolder with the application ID and PDF hash. The copy has the same bytes as the PDF stored in HuntTrack.
-
-Open the saved draft, review its exact PDF, and approve it before applying. After submission, record the channel, destination, confirmation, and any screening questions and answers. The immutable receipt links the exact PDF and stores the job description available at recording time. Keep confirmations and answers local and omit sensitive voluntary disclosures. Use **Application outcomes** to compare logged submissions with observed interview or offer progress by discovery source and submission channel. Unlogged submissions and historical records without a receipt are not counted.
-
-### Assisted browser applications
-
-For a saved application with an approved PDF and a posting URL, **Start assisted application** opens a prefilled message and the employer page in the Codex desktop app. Press Send in Codex to start the browser run. Review any prompts for missing answers or consent in that chat. Resume approval alone does not send anything, and the launch button is unavailable after a submission is recorded. This is an interactive Codex workflow, not an unattended submission worker.
-
-### LinkedIn posting enrichment
-
-The scheduled preparation run uses `npm run alerts:enrich -- --pending` to list recent imported leads needing review. It opens the actual listings in a supported browser, then sends verified posting data as JSON to `npm run alerts:enrich` before running draft preparation. Discovery shows published compensation and the posting source when available. Missing dates and pay remain unknown, and existing reviewed fields are not overwritten. Browser and database access are required; the run does not apply or bypass site restrictions.
-
-## Privacy and local data
-
-HuntTrack runs on localhost and does not require a HuntTrack account. Do not expose the local server to the public internet.
-Keep real applications, phone numbers, employer screening answers, submission receipts, and job descriptions in your local SQLite database. Keep source and tailored PDFs, resume profiles, and credential files out of Git. The default database, PDFs, environment files, and private data folders are ignored.
-
-LinkedIn and employer sign-ins are handled by the browser. The optional Gmail import uses your existing Codex Gmail connection; this repository does not include Gmail or browser credentials. The example environment file contains only a local SQLite path.
+Routes and actions live in `app/`, UI in `components/`, workflow logic in `lib/`, the local schema in `prisma/`, and CLI entry points in `scripts/`.
