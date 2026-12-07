@@ -42,8 +42,8 @@ export default async function ApplicationDetailsPage({ params }: { params: Promi
     <main className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/" className="text-sm text-blue-600 underline">
-            Back to dashboard
+          <Link href="/applications" className="text-sm text-info underline">
+            Back to applications
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">{application.company}</h1>
           <p className="text-slate-600">{application.roleTitle}</p>
@@ -162,7 +162,7 @@ export default async function ApplicationDetailsPage({ params }: { params: Promi
       <QuickActions id={application.id} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ContactsList contacts={application.contacts} />
+        <div id="contacts" className="scroll-mt-20"><ContactsList contacts={application.contacts} /></div>
 
         <Card>
           <CardHeader>
@@ -176,21 +176,21 @@ export default async function ApplicationDetailsPage({ params }: { params: Promi
 
       <Card>
         <CardHeader>
-          <CardTitle>Activity Log</CardTitle>
+          <CardTitle>Application timeline</CardTitle>
         </CardHeader>
         <CardContent>
           {application.activityLogs.length === 0 ? (
             <p className="text-sm text-slate-500">No activity yet.</p>
           ) : (
-            <ul className="space-y-2">
+            <ol className="ml-2 space-y-3 border-l border-line pl-4">
               {application.activityLogs.map((entry) => (
-                <li key={entry.id} className="rounded-md border border-slate-200 p-3">
+                <li key={entry.id} className="relative rounded-lg border border-line p-3 before:absolute before:-left-[21px] before:top-4 before:size-2 before:rounded-full before:bg-accent">
                   <p className="text-sm font-medium text-slate-900">{entry.type.replaceAll("_", " ")}</p>
                   <p className="text-sm text-slate-600">{entry.description}</p>
                   <p className="text-xs text-slate-500">{formatDate(entry.createdAt)}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
         </CardContent>
       </Card>

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PageHeading } from "@/components/workspace/page-heading";
+
+export const dynamic = "force-dynamic";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/lib/db";
 import { submissionChannels } from "@/lib/submission";
@@ -25,9 +28,7 @@ export default async function OutcomesPage() {
   }
 
   return <main className="space-y-6">
-    <Link href="/" className="text-sm text-blue-700 underline">Back to applications</Link>
-    <h1 className="text-3xl font-bold">Application outcomes</h1>
-    <p className="text-sm text-slate-600">Only logged submissions count. Advance an application to Interviewing or Offer to record progress. Recent submissions may still be waiting for a response.</p>
+    <PageHeading index="06 / Results" title="Application outcomes" description="Compare logged submissions by source and channel, and see which applications reached interviews or offers." />
     <Card><CardHeader><CardTitle>By discovery source and submission channel</CardTitle></CardHeader><CardContent>
       {!counts.size ? <p className="text-sm text-slate-600">No submission receipts yet.</p> :
         <ul className="divide-y">{[...counts].map(([key, count]) => <li key={key} className="flex flex-wrap justify-between gap-2 py-3 text-sm">

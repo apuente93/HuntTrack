@@ -21,10 +21,10 @@ export function FilterBar({
   sources: string[];
 }) {
   return (
-    <form className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-7">
-      <Input name="search" placeholder="Search company, role, notes, contacts" defaultValue={search} className="lg:col-span-2" />
+    <form action="/applications" aria-label="Application filters" className="grid gap-2 rounded-xl border border-line bg-surface p-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <Input name="search" aria-label="Search applications" placeholder="Company, role, or contact" defaultValue={search} className="sm:col-span-2" />
 
-      <Select name="status" defaultValue={status || ""}>
+      <Select aria-label="status" name="status" defaultValue={status || ""}>
         <option value="">All status</option>
         {applicationStatuses.map((value) => (
           <option key={value} value={value}>
@@ -33,7 +33,7 @@ export function FilterBar({
         ))}
       </Select>
 
-      <Select name="priority" defaultValue={priority || ""}>
+      <Select aria-label="priority" name="priority" defaultValue={priority || ""}>
         <option value="">All priority</option>
         {priorityLevels.map((value) => (
           <option key={value} value={value}>
@@ -42,7 +42,7 @@ export function FilterBar({
         ))}
       </Select>
 
-      <Select name="source" defaultValue={source || ""}>
+      <Select aria-label="source" name="source" defaultValue={source || ""}>
         <option value="">All sources</option>
         {sources.map((value) => (
           <option key={value} value={value}>
@@ -51,7 +51,7 @@ export function FilterBar({
         ))}
       </Select>
 
-      <Select name="workType" defaultValue={workType || ""}>
+      <Select aria-label="Work type" name="workType" defaultValue={workType || ""}>
         <option value="">All work types</option>
         {workTypes.map((value) => (
           <option key={value} value={value}>
@@ -60,8 +60,8 @@ export function FilterBar({
         ))}
       </Select>
 
-      <div className="flex gap-2 lg:justify-end">
-        <Select name="sort" defaultValue={sort || "updated_desc"}>
+      <div className="flex gap-2 sm:col-span-2 lg:col-span-2 xl:col-span-3">
+        <Select aria-label="Sort applications" name="sort" defaultValue={sort || "updated_desc"}>
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -69,7 +69,7 @@ export function FilterBar({
           ))}
         </Select>
         <Button type="submit">Apply</Button>
-        <a href="/" className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50">Reset</a>
+        <a href="/applications" className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50">Reset</a>
       </div>
     </form>
   );

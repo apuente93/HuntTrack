@@ -1,79 +1,73 @@
 import Link from "next/link";
-import { BriefcaseBusiness, Clock3, Handshake, Send, Trophy } from "lucide-react";
-import { ApplicationsTable } from "@/components/dashboard/applications-table";
-import { FilterBar } from "@/components/dashboard/filter-bar";
-import { FollowUpSection } from "@/components/dashboard/follow-up-section";
-import { SummaryStatCard } from "@/components/dashboard/summary-stat-card";
-import { getDashboardStats, getFollowUpBuckets, listApplications, listDistinctSources } from "@/lib/application-data";
+import { redirect } from "next/navigation";
+import { ArrowDownRight, ArrowRight, BriefcaseBusiness, Compass, Send, Target, Trophy } from "lucide-react";
+import { SubmissionActivity } from "@/components/workspace/submission-activity";
+import { PageHeading } from "@/components/workspace/page-heading";
+import { StatusBadge } from "@/components/applications/status-badge";
+import { buttonVariants } from "@/components/ui/button";
+import { db } from "@/lib/db";
+import { getDashboardStats, getFollowUpBuckets } from "@/lib/application-data";
+import { formatDate } from "@/lib/utils";
 
-type Params = { [key: string]: string | string[] | undefined };
+export const dynamic = "force-dynamic";
 
-function getString(params: Params, key: string) {
-  const value = params[key];
-  return Array.isArray(value) ? value[0] : value;
-}
-
-export default async function DashboardPage({ searchParams }: { searchParams?: Promise<Params> }) {
-  const resolved = (await searchParams) || {};
-
-  const filters = {
-    search: getString(resolved, "search") || "",
-    status: getString(resolved, "status") || "",
-    priority: getString(resolved, "priority") || "",
-    source: getString(resolved, "source") || "",
-    workType: getString(resolved, "workType") || "",
-    sort: getString(resolved, "sort") || "updated_desc"
-  };
-
-  const [applications, stats, followUps, sources] = await Promise.all([
-    listApplications(filters),
+export default async function Overview({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  for (const key of ["search", "status", "priority", "workType", "source", "sort"]) {
+    const value = params[key];
+    if (typeof value === "string" && value) query.set(key, value);
+  }
+  if (query.size) redirect(`/applications?${query}`);
+  const now = new Date();
+  const [stats, followUps, leads, recent, drafts, recentReceipts] = await Promise.all([
     getDashboardStats(),
     getFollowUpBuckets(),
-    listDistinctSources()
+    db.boardLead.count(),
+    db.jobApplication.findMany({ orderBy: { updatedAt: "desc" }, take: 6, select: { id: true, company: true, roleTitle: true, status: true, updatedAt: true } }),
+    db.applicationResume.count({ where: { approvedAt: null, submittedAt: null } }),
+    db.applicationSubmission.findMany({ where: { submittedAt: { gte: new Date(now.getTime() - 8 * 86_400_000), lte: now } }, select: { submittedAt: true } })
   ]);
-
-  return (
-    <main className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">HuntTrack</h1>
-          <p className="mt-1 text-sm text-slate-600">CandidateOS: track applications, outreach, and follow-ups in one place.</p>
+  const metrics = [
+    { label: "Discovery leads", value: leads, icon: Compass, href: "/discovery" },
+    { label: "Applications", value: stats.total, icon: BriefcaseBusiness, href: "/applications" },
+    { label: "Applied", value: stats.applied, icon: Send, href: "/applications?status=APPLIED" },
+    { label: "Interviewing", value: stats.interviewing, icon: Target, href: "/interviews" },
+    { label: "Offers", value: stats.offers, icon: Trophy, href: "/applications?status=OFFER" },
+  ] as const;
+  const attention = [
+    { label: "Overdue", items: followUps.overdue, color: "text-critical" },
+    { label: "Due today", items: followUps.dueToday, color: "text-warning" },
+    { label: "Next seven days", items: followUps.upcoming, color: "text-info" }
+  ].filter(group => group.items.length);
+  return <main className="space-y-5">
+    <PageHeading index="00 / Workspace" title="Search overview" description="Your live pipeline, résumé reviews, and follow-ups in one place." actions={<Link href="/discovery" className={buttonVariants()}>Open Discovery <ArrowRight size={15} /></Link>} />
+    <section aria-label="Pipeline metrics" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 xl:grid-cols-5">
+      {metrics.map(({ label, value, icon: Icon, href }) => <Link href={href} key={label} className="group min-w-0 bg-surface p-4 transition-colors hover:bg-elevated">
+        <div className="flex items-center justify-between gap-1 text-muted"><Icon size={16} /><ArrowDownRight size={14} className="group-hover:text-accent" /></div>
+        <p className="mt-3 font-mono text-3xl tracking-tighter">{value}</p><p className="mt-1 text-xs text-secondary">{label}</p>
+      </Link>)}
+    </section>
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+      <section className="min-w-0 rounded-xl border border-line bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-4">
+          <div><p className="ht-label">Tracker</p><h2 className="mt-1 font-semibold">Recent applications</h2></div>
+          <Link href="/applications" className="flex items-center gap-1 text-xs text-accent hover:underline">All applications <ArrowRight size={13} /></Link>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/outcomes" className="text-sm font-medium text-blue-700 underline">Application outcomes</Link>
-          <Link href="/candidate" className="text-sm font-medium text-blue-700 underline">Candidate profile</Link>
-          <Link href="/discovery" className="text-sm font-medium text-blue-700 underline">Find jobs</Link>
-          <Link href="/applications/new" className="inline-flex h-10 items-center rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800">Add Application</Link>
-        </div>
+        {recent.length ? <ul className="divide-y divide-line">{recent.map(app => <li key={app.id}><Link href={`/applications/${app.id}`} className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-elevated">
+          <div className="min-w-0"><p className="truncate font-medium">{app.roleTitle}</p><p className="mt-0.5 text-xs text-muted">{app.company}</p></div>
+          <div className="flex shrink-0 items-center gap-4"><StatusBadge status={app.status} /><time className="hidden font-mono text-xs text-muted sm:block" dateTime={app.updatedAt.toISOString()}>{formatDate(app.updatedAt)}</time></div>
+        </Link></li>)}</ul> : <p className="p-5 text-sm text-muted">No applications yet. Add one manually or prepare a lead in Discovery.</p>}
       </section>
-
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <SummaryStatCard label="Total Applications" value={stats.total} icon={BriefcaseBusiness} />
-        <SummaryStatCard label="Applied" value={stats.applied} icon={Send} />
-        <SummaryStatCard label="Interviewing" value={stats.interviewing} icon={Handshake} />
-        <SummaryStatCard label="Offers" value={stats.offers} icon={Trophy} />
-        <SummaryStatCard label="Overdue Follow-ups" value={stats.overdueCount} icon={Clock3} />
+      <section className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="ht-bench border-b border-line p-4"><p className="ht-label">Review queue</p><h2 className="mt-1 font-semibold">Needs attention</h2></div>
+        <Link href="/studio" className="flex items-center justify-between gap-4 border-b border-line p-4 hover:bg-elevated"><span>Résumé drafts to review</span><span className="font-mono text-accent">{drafts}</span></Link>
+        {attention.length ? attention.map(group => <div key={group.label} className="border-b border-line px-4 py-3 last:border-0">
+          <h3 className={`text-xs font-medium ${group.color}`}>{group.label}{group.label === "Overdue" ? ` · ${stats.overdueCount}` : ""}</h3>
+          <ul className="mt-2 space-y-2">{group.items.map(app => <li key={app.id}><Link href={`/applications/${app.id}`} className="flex justify-between gap-3 text-sm hover:underline"><span className="truncate">{app.company} · {app.roleTitle}</span><span className="shrink-0 font-mono text-xs text-muted">{formatDate(app.followUpDate)}</span></Link></li>)}</ul>
+        </div>) : <p className="px-4 py-4 text-sm text-muted">No follow-ups due in the next seven days.</p>}
       </section>
-
-      <FilterBar
-        search={filters.search}
-        status={filters.status}
-        priority={filters.priority}
-        source={filters.source}
-        workType={filters.workType}
-        sort={filters.sort}
-        sources={sources}
-      />
-
-      <FollowUpSection
-        groups={[
-          { title: "Overdue", items: followUps.overdue },
-          { title: "Due Today", items: followUps.dueToday },
-          { title: "Next 7 Days", items: followUps.upcoming }
-        ]}
-      />
-
-      <ApplicationsTable applications={applications} />
-    </main>
-  );
+    </div>
+    <SubmissionActivity dates={recentReceipts.map(receipt => receipt.submittedAt)} now={now} />
+  </main>;
 }

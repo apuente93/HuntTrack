@@ -18,12 +18,15 @@ npm run prisma:migrate
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The database starts empty, with no demo applications. Add your first application from the dashboard or open **Find jobs** to bring in a lead.
+Open [http://localhost:3000](http://localhost:3000). The database starts empty, with no demo applications. Add your first application or open **Discover** to bring in a lead.
 
 ## What You Can Do
 
 - Track applications, contacts, outreach, priorities, notes, and follow-up dates.
-- Search, filter, and sort the dashboard, or make quick status updates without opening the full form.
+- See live pipeline counts, follow-ups, and recent submission activity in **Overview**.
+- Search, filter, and sort **Applications**, or make quick updates from a row.
+- Review job details and matched evidence in **Discover**, and preview or download the exact application PDF in **Resume Studio**.
+- Press `Cmd/Ctrl+K` to search the workspace. Switch between dark, light, and system themes in **Settings**.
 - Open filtered searches on LinkedIn and Indeed, paste a posting, or import job links from LinkedIn email alerts.
 - Save posting details and published pay, then prepare drafts with an evidence-backed résumé.
 - Record where you applied, which PDF you used, the screening answers you sent, and any confirmation ID.
@@ -31,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000). The database starts empty, 
 
 ## Discovery and Applications
 
-1. **Find a role.** Use **Find jobs** for board searches or paste a description and listing URL. LinkedIn alerts can be imported through the UI or CLI. Supplemental employer boards support public listings from Greenhouse, Ashby, and Lever.
+1. **Find a role.** Use **Discover** for board searches or paste a description and listing URL. LinkedIn alerts can be imported through the UI or CLI. Supplemental employer boards support public listings from Greenhouse, Ashby, and Lever.
 2. **Prepare a draft.** Add the job description and verify the posting details. Draft preparation treats jobs from your LinkedIn alerts as your shortlist; it does not re-filter them by title, pay, or location. It still skips duplicates.
 3. **Review the exact PDF.** Open the saved application, preview the résumé, and approve the version you want to use. Approval does not submit anything.
 4. **Apply and record the result.** Apply on the employer site or select **Start assisted application** to open a prepared request in Codex desktop. Press **Send** there to start. The assisted run can pause to ask about missing answers. Record a submission only after the employer confirms it.

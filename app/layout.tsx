@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { Toaster } from "sonner";
+import { WorkspaceShell } from "@/components/workspace/shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HuntTrack",
-  description: "CandidateOS: local-first job application tracking"
+  title: { default: "HuntTrack", template: "%s | HuntTrack" },
+  description: "A local-first workspace for job applications, resumes, and outreach."
 };
 
-export default function RootLayout({
-  children
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</div>
-        <Toaster richColors position="top-right" />
-      </body>
-    </html>
-  );
+const initialTheme = `try{var mode=localStorage.getItem("hunttrack-theme");document.documentElement.dataset.theme=mode==="light"||mode==="system"&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch{}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{ __html: initialTheme }} /></head>
+    <body className={GeistSans.variable + " " + GeistMono.variable + " min-h-screen font-sans antialiased"}>
+      <WorkspaceShell>{children}</WorkspaceShell>
+      <Toaster position="bottom-right" theme="system" />
+    </body>
+  </html>;
 }

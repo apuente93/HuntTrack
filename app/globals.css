@@ -1,26 +1,57 @@
 @import "tailwindcss";
+@import "../design-system/tokens.css";
 
-:root {
-  --background: 248 250 252;
-  --foreground: 15 23 42;
-  --card: 255 255 255;
-  --card-foreground: 15 23 42;
-  --muted: 241 245 249;
-  --muted-foreground: 71 85 105;
-  --border: 226 232 240;
-  --input: 226 232 240;
-  --primary: 15 23 42;
-  --primary-foreground: 248 250 252;
-  --ring: 59 130 246;
+@theme inline {
+  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --color-canvas: var(--canvas); --color-navigation: var(--navigation);
+  --color-surface: var(--surface); --color-elevated: var(--elevated);
+  --color-line: var(--stroke); --color-line-strong: var(--stroke-strong);
+  --color-foreground: var(--text); --color-secondary: var(--secondary);
+  --color-muted: var(--muted-text); --color-accent: var(--brand);
+  --color-accent-ink: var(--brand-ink); --color-accent-soft: var(--brand-soft);
+  --color-info: var(--info); --color-info-soft: var(--info-soft);
+  --color-warning: var(--warning); --color-warning-soft: var(--warning-soft);
+  --color-critical: var(--critical); --color-critical-soft: var(--critical-soft);
+  /* Compatibility aliases for existing views while they adopt semantic utilities. */
+  --color-white: var(--surface); --color-slate-50: var(--elevated);
+  --color-slate-100: var(--elevated); --color-slate-200: var(--stroke); --color-slate-300: var(--stroke-strong);
+  --color-slate-400: var(--muted-text); --color-slate-500: var(--muted-text); --color-slate-600: var(--muted-text);
+  --color-slate-700: var(--secondary); --color-slate-800: var(--secondary); --color-slate-900: var(--text);
+  --color-blue-500: var(--info); --color-blue-600: var(--info); --color-blue-700: var(--info);
 }
-
-* {
-  border-color: rgb(var(--border));
+@layer base {
+  * { border-color: var(--stroke); }
+  body { background: var(--canvas); color: var(--text); font-size: 14px; }
+  button, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand); outline-offset: 3px;
+  }
+  ::selection { background: var(--brand); color: var(--brand-ink); }
 }
-
-body {
-  background: radial-gradient(circle at top, rgba(191, 219, 254, 0.28), transparent 45%),
-    rgb(var(--background));
-  color: rgb(var(--foreground));
-  font-feature-settings: "rlig" 1, "calt" 1;
+@layer components {
+  .ht-workspace { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+  .ht-workspace[data-collapsed="true"] { grid-template-columns: var(--rail) minmax(0, 1fr); }
+  .ht-sidebar { position: sticky; top: 0; height: 100dvh; overflow-y: auto; background: var(--navigation); border-right: var(--line) solid var(--stroke); }
+  .ht-topbar { position: sticky; top: 0; z-index: var(--layer-topbar); min-height: var(--topbar); background: var(--canvas); border-bottom: var(--line) solid var(--stroke); }
+  .ht-gutter { padding-inline: var(--gutter); }
+  .ht-content { width: 100%; max-width: 1510px; margin-inline: auto; padding: 28px var(--gutter) 56px; }
+  .ht-bench { background-image: radial-gradient(var(--grid-ink) 1px, transparent 1px); background-size: 16px 16px; }
+  .ht-label { font: 500 11px/1.4 var(--font-geist-mono), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-text); }
+  .ht-workspace[data-collapsed="true"] .ht-nav-label { display: none; }
+  .ht-workspace[data-collapsed="true"] .ht-nav-link { justify-content: center; }
+  .ht-palette { margin: min(14vh,120px) auto 0; width: min(560px,calc(100% - 28px)); color: var(--text); background: var(--surface); box-shadow: var(--elevation-dialog); }
+  .ht-palette::backdrop { background: #0a0c12a0; }
+  @media (max-width: 767px) {
+    .ht-workspace, .ht-workspace[data-collapsed="true"] { display: block; }
+    .ht-sidebar { display: none; }
+    .ht-sidebar[data-mobile-open="true"] { display: flex; position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--stroke); }
+    .ht-workspace[data-collapsed="true"] .ht-nav-label { display: initial; }
+    .ht-workspace[data-collapsed="true"] .ht-nav-link { justify-content: start; }
+    .ht-content { padding-top: 20px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

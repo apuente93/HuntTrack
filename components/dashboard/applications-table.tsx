@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { JobApplication, Contact, ActivityLog } from "@prisma/client";
-import { QuickActions } from "@/components/applications/quick-actions";
+import { RowActions } from "@/components/applications/row-actions";
 import { PriorityBadge } from "@/components/applications/priority-badge";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { FollowUpBadge } from "@/components/dashboard/follow-up-badge";
@@ -30,8 +30,7 @@ export function ApplicationsTable({ applications }: { applications: RowType[] })
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Company</TableHead>
-            <TableHead>Role</TableHead>
+            <TableHead>Application</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Priority</TableHead>
             <TableHead>Applied</TableHead>
@@ -46,10 +45,9 @@ export function ApplicationsTable({ applications }: { applications: RowType[] })
           {applications.map((app) => (
             <TableRow key={app.id}>
               <TableCell>
-                <div className="font-medium text-slate-900">{app.company}</div>
-                <div className="text-xs text-slate-500">Updated {formatDate(app.updatedAt)}</div>
+                <Link href={`/applications/${app.id}`} className="font-medium text-foreground hover:underline">{app.roleTitle}</Link>
+                <div className="text-xs text-slate-500">{app.company} · Updated {formatDate(app.updatedAt)}</div>
               </TableCell>
-              <TableCell>{app.roleTitle}</TableCell>
               <TableCell>
                 <StatusBadge status={app.status} />
               </TableCell>
@@ -66,17 +64,7 @@ export function ApplicationsTable({ applications }: { applications: RowType[] })
               <TableCell>{app.recruiterContacted ? "Yes" : "No"}</TableCell>
               <TableCell>{app.hiringManagerContacted ? "Yes" : "No"}</TableCell>
               <TableCell>{app.referralAttempted ? "Yes" : "No"}</TableCell>
-              <TableCell className="space-y-2">
-                <div className="flex gap-2">
-                  <Link href={`/applications/${app.id}`} className="text-xs text-blue-600 underline">
-                    View
-                  </Link>
-                  <Link href={`/applications/${app.id}/edit`} className="text-xs text-blue-600 underline">
-                    Edit
-                  </Link>
-                </div>
-                <QuickActions id={app.id} />
-              </TableCell>
+              <TableCell><RowActions id={app.id} company={app.company} /></TableCell>
             </TableRow>
           ))}
         </TableBody>
